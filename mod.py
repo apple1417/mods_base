@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from enum import Enum, Flag, auto
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, override
 
 from unrealsdk import logging
 
@@ -22,6 +22,24 @@ if TYPE_CHECKING:
 
 _WARNING_SKIPS: tuple[str] = (str(Path(__file__).parent),)
 
+type _GameOnly = Literal[
+    Game.BL1,
+    Game.BL1E,
+    Game.BL2,
+    Game.TPS,
+    Game.AoDK,
+    Game.BL3,
+    Game.WL,
+    Game.BL4,
+]
+
+type _TreeOnly = Literal[
+    Game.Willow1,
+    Game.Willow2,
+    Game.Oak,
+    Game.Oak2,
+]
+
 
 class Game(Flag):
     """A flags enum of the supported games."""
@@ -35,28 +53,10 @@ class Game(Flag):
     WL = auto()
     BL4 = auto()
 
-    type _GameOnly = Literal[
-        Game.BL1,
-        Game.BL1E,
-        Game.BL2,
-        Game.TPS,
-        Game.AoDK,
-        Game.BL3,
-        Game.WL,
-        Game.BL4,
-    ]
-
     Willow1 = BL1 | BL1E
     Willow2 = BL2 | TPS | AoDK
     Oak = BL3 | WL
     Oak2 = BL4
-
-    type _TreeOnly = Literal[
-        Game.Willow1,
-        Game.Willow2,
-        Game.Oak,
-        Game.Oak2,
-    ]
 
     @staticmethod
     @cache
@@ -66,8 +66,8 @@ class Game(Flag):
         # As a bit of safety, we can use the architecture to limit which games are allowed
         is_64bits = sys.maxsize > 2**32
 
-        lower_exe_names: dict[str, Game._GameOnly]
-        default_game: Game._GameOnly
+        lower_exe_names: dict[str, _GameOnly]
+        default_game: _GameOnly
         if is_64bits:
             lower_exe_names = {
                 "borderlandsgoty.exe": Game.BL1E,
@@ -205,23 +205,23 @@ class Mod:
         need_to_search_instance_vars = False
 
         new_keybinds: list[KeybindType] = []
-        if find_keybinds := self.keybinds is None:  # type: ignore
-            self.keybinds = new_keybinds
+        if find_keybinds := self.keybinds is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.keybinds = new_keybinds  # pyrefly: ignore[attribute-assign-on-never]
             need_to_search_instance_vars = True
 
         new_options: list[BaseOption] = []
-        if find_options := self.options is None:  # type: ignore
-            self.options = new_options
+        if find_options := self.options is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.options = new_options  # pyrefly: ignore[attribute-assign-on-never]
             need_to_search_instance_vars = True
 
         new_hooks: list[HookType] = []
-        if find_hooks := self.hooks is None:  # type: ignore
-            self.hooks = new_hooks
+        if find_hooks := self.hooks is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.hooks = new_hooks  # pyrefly: ignore[attribute-assign-on-never]
             need_to_search_instance_vars = True
 
         new_commands: list[AbstractCommand] = []
-        if find_commands := self.commands is None:  # type: ignore
-            self.commands = new_commands
+        if find_commands := self.commands is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.commands = new_commands  # pyrefly: ignore[attribute-assign-on-never]
             need_to_search_instance_vars = True
 
         if need_to_search_instance_vars:
@@ -350,9 +350,11 @@ class Mod:
 class Library(Mod):
     """Helper subclass for libraries, which are always enabled."""
 
+    # pyrefly: ignore[bad-override-mutable-attribute]
     mod_type: Literal[ModType.Library] = ModType.Library  # pyright: ignore[reportIncompatibleVariableOverride]
 
     # Don't auto enable, since we're always enabled
+    # pyrefly: ignore[bad-override-mutable-attribute]
     auto_enable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
     def __post_init__(self) -> None:
@@ -364,6 +366,7 @@ class Library(Mod):
         # And then lock
         self.enabling_locked = True
 
+    @override
     def get_status(self) -> str:
         """Gets the current status of this mod."""
         if Game.get_current() not in self.supported_games:
@@ -382,6 +385,7 @@ class RestartToDisable(Mod):
 
     _ever_enabled: bool = field(default=False, init=False, repr=False)
 
+    @override
     def enable(self) -> None:
         """Called to enable the mod."""
         super().enable()
@@ -390,6 +394,7 @@ class RestartToDisable(Mod):
         if self.is_enabled:
             self._ever_enabled = True
 
+    @override
     def get_status(self) -> str:
         """Gets the current status of this mod."""
         if self._ever_enabled and not self.is_enabled:

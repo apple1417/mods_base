@@ -154,20 +154,22 @@ match Game.get_tree():
         )
 
         _GAME_PLAYERS_PROP = ENGINE.Class._find_prop("GamePlayers")
-        _ACTOR_PROP = _GAME_PLAYERS_PROP.Inner.PropertyClass._find_prop("Actor")  # type: ignore
+        _ACTOR_PROP = _GAME_PLAYERS_PROP.Inner.PropertyClass._find_prop("Actor")  # type: ignore (OAK2)
 
         @wraps(get_pc)
-        def get_pc_willow(*, possibly_loading: bool = False) -> UObject | None:  # noqa: ARG001
+        def get_pc_willow(*, possibly_loading: bool = False) -> UObject | None:  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
             return ENGINE._get_field(_GAME_PLAYERS_PROP)[0]._get_field(_ACTOR_PROP)
 
-        get_pc = get_pc_willow  # type: ignore
+        get_pc = get_pc_willow  # pyright: ignore[reportAssignmentType]
 
         @wraps(ObjectFlags, updated=())
-        class WillowObjectFlags(ObjectFlags):  # type: ignore
+        class WillowObjectFlags(ObjectFlags):  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[invalid-inheritance]
+            # pyrefly: ignore[bad-override]
             ALLOW_CROSS_PACKAGE_REFERENCES = 0x4
+            # pyrefly: ignore[bad-override]
             KEEP_ALIVE = 0x4000
 
-        ObjectFlags = WillowObjectFlags  # type: ignore
+        ObjectFlags = WillowObjectFlags  # pyright: ignore[reportAssignmentType]
 
     case Game.Oak | Game.Oak2:
         if Game.get_tree() is Game.Oak:
@@ -190,23 +192,24 @@ match Game.get_tree():
                 )
 
         _GAME_INSTANCE_PROP = ENGINE.Class._find_prop("GameInstance")
-        _LOCAL_PLAYERS_PROP = _GAME_INSTANCE_PROP.PropertyClass._find_prop("LocalPlayers")  # type: ignore
-        _PLAYER_CONTROLLER_PROP = _LOCAL_PLAYERS_PROP.Inner.PropertyClass._find_prop(  # type: ignore
+        _LOCAL_PLAYERS_PROP = _GAME_INSTANCE_PROP.PropertyClass._find_prop("LocalPlayers")  # type: ignore (OAK2)
+        _PLAYER_CONTROLLER_PROP = _LOCAL_PLAYERS_PROP.Inner.PropertyClass._find_prop(  # type: ignore (OAK2)
             "PlayerController",
         )
 
         @wraps(get_pc)
-        def get_pc_oak(*, possibly_loading: bool = False) -> UObject | None:  # noqa: ARG001
+        def get_pc_oak(*, possibly_loading: bool = False) -> UObject | None:  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
             return (
                 ENGINE._get_field(_GAME_INSTANCE_PROP)
                 ._get_field(_LOCAL_PLAYERS_PROP)[0]
                 ._get_field(_PLAYER_CONTROLLER_PROP)
             )
 
-        get_pc = get_pc_oak  # type: ignore
+        get_pc = get_pc_oak  # pyright: ignore[reportAssignmentType]
 
         @wraps(ObjectFlags, updated=())
-        class OakObjectFlags(ObjectFlags):  # type: ignore
+        class OakObjectFlags(ObjectFlags):  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[invalid-inheritance]
+            # pyrefly: ignore[bad-override]
             KEEP_ALIVE = 0x80
 
-        ObjectFlags = OakObjectFlags  # type: ignore
+        ObjectFlags = OakObjectFlags  # pyright: ignore[reportAssignmentType]

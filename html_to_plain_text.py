@@ -1,8 +1,7 @@
-# ruff: noqa: D102
-
 from dataclasses import dataclass
 from functools import cache
 from html.parser import HTMLParser
+from typing import override
 
 
 @dataclass
@@ -25,9 +24,11 @@ class PlainTextHTMLConverter(HTMLParser):
         self.plain_text = ""
         self.list_item_stack = []
 
+    @override
     def handle_data(self, data: str) -> None:
         self.plain_text += data
 
+    @override
     def handle_starttag(  # noqa: C901 - imo the match is rated too highly
         self,
         tag: str,
@@ -64,6 +65,7 @@ class PlainTextHTMLConverter(HTMLParser):
             case _:
                 pass
 
+    @override
     def handle_endtag(self, tag: str) -> None:
         match tag.lower():
             case "ol":

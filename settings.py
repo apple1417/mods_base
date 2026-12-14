@@ -66,6 +66,8 @@ def default_load_mod_settings(self: Mod) -> None:
                 if key is None:
                     keybind.key = None
                 else:
+                    # Explicitly convert to sanitize the json a little
+                    # pyrefly: ignore[unnecessary-type-conversion]
                     keybind.key = str(key)
 
     if self.auto_enable and settings.get("enabled", False):

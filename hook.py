@@ -113,29 +113,35 @@ class HookType[R: PreHookRet | PostHookRet = Any]:
 
 
 @overload
-def hook[R: (PreHookRet, PostHookRet)](
+def hook(  # pyrefly: ignore[inconsistent-overload]
     hook_func: str,
     hook_type: Literal[Type.PRE] = Type.PRE,
     *,
     immediately_enable: bool = False,
-) -> Callable[[HookCallbackFunction[R] | HookCallbackMethod[R]], HookType[R]]: ...
+) -> Callable[
+    [HookCallbackFunction[PreHookRet] | HookCallbackMethod[PreHookRet]],
+    HookType[PreHookRet],
+]: ...
 
 
 @overload
 @warnings.deprecated(
     "The 'auto_enable' arg has been deprecated due to being misleading, you likely don't need it.",
 )
-def hook[R: (PreHookRet, PostHookRet)](
+def hook(  # pyrefly: ignore[inconsistent-overload]
     hook_func: str,
     hook_type: Literal[Type.PRE] = Type.PRE,
     *,
     auto_enable: bool,
     immediately_enable: bool = False,
-) -> Callable[[HookCallbackFunction[R] | HookCallbackMethod[R]], HookType[R]]: ...
+) -> Callable[
+    [HookCallbackFunction[PreHookRet] | HookCallbackMethod[PreHookRet]],
+    HookType[PreHookRet],
+]: ...
 
 
 @overload
-def hook(
+def hook(  # pyrefly: ignore[inconsistent-overload]
     hook_func: str,
     hook_type: Literal[Type.POST, Type.POST_UNCONDITIONAL],
     *,
@@ -150,7 +156,7 @@ def hook(
 @warnings.deprecated(
     "The 'auto_enable' arg has been deprecated due to being misleading, you likely don't need it.",
 )
-def hook(
+def hook(  # pyrefly: ignore[inconsistent-overload]
     hook_func: str,
     hook_type: Literal[Type.POST, Type.POST_UNCONDITIONAL],
     *,

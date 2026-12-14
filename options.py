@@ -72,10 +72,10 @@ class BaseOption(ABC):
         raise NotImplementedError
 
     def __post_init__(self) -> None:
-        if self.display_name is None:  # type: ignore
-            self.display_name = self.identifier
-        if self.description_title is None:  # type: ignore
-            self.description_title = self.display_name
+        if self.display_name is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.display_name = self.identifier  # pyrefly: ignore[attribute-assign-on-never]
+        if self.description_title is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.description_title = self.display_name  # pyrefly: ignore[attribute-assign-on-never]
 
     @abstractmethod
     def reset(self) -> None:
@@ -230,7 +230,7 @@ class ValueOption[J: JSON](BaseOption):
         self.value = self.default_value
 
     if TYPE_CHECKING:
-        _Deprecated = NewType("_Deprecated", None)
+        _Deprecated = NewType("_Deprecated", None)  # pyrefly: ignore[invalid-argument]
 
     @warnings.deprecated(
         "Setting the on-change callback via __call__ is deprecated, use set_on_change instead",
@@ -283,6 +283,7 @@ class HiddenOption[J: JSON](ValueOption[J]):
     on_change_anytime: Callable[[Self, J], None] | None = None  # pyright: ignore[reportIncompatibleVariableOverride]
     on_change_while_enabled: Callable[[Self, J], None] | None = None  # pyright: ignore[reportIncompatibleVariableOverride]
 
+    # pyrefly: ignore[bad-override-mutable-attribute]
     is_hidden: Literal[True] = field(  # pyright: ignore[reportIncompatibleVariableOverride]
         default=True,
         init=False,
