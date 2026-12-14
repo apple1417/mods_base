@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import zipfile
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import contextmanager
 from io import TextIOWrapper
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import IO, TYPE_CHECKING, Literal, overload
@@ -11,14 +11,16 @@ if TYPE_CHECKING:
 
 
 @overload
+@contextmanager
 def open_in_mod_dir(
     path: Path,
     binary: Literal[False] = False,
-) -> AbstractContextManager[IO[str]]: ...
+) -> Generator[IO[str]]: ...
 
 
 @overload
-def open_in_mod_dir(path: Path, binary: Literal[True]) -> AbstractContextManager[IO[bytes]]: ...
+@contextmanager
+def open_in_mod_dir(path: Path, binary: Literal[True]) -> Generator[IO[bytes]]: ...
 
 
 @contextmanager

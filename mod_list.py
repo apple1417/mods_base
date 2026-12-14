@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from functools import cmp_to_key
 from threading import Thread
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 from urllib.request import Request, urlopen
 
 import pyunrealsdk
@@ -179,6 +179,7 @@ class BaseMod(Library):
     next_version_check_time_option: HiddenOption[str] = field(init=False)
 
     @property
+    @override
     def description(self) -> str:
         """Custom description getter, which builds it from the list of components."""
 
@@ -361,6 +362,7 @@ class BaseMod(Library):
                 f"A newer SDK release is available: {self.latest_version_option.value}",
             )
 
+    @override
     def get_status(self) -> str:
         """Custom status which shows when updates are available."""
         if self.latest_version_option.value is not None:

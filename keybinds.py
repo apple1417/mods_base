@@ -80,10 +80,10 @@ class KeybindType:
     default_key: str | None = field(init=False)
 
     def __post_init__(self) -> None:
-        if self.display_name is None:  # type: ignore
-            self.display_name = self.identifier
-        if self.description_title is None:  # type: ignore
-            self.description_title = self.display_name
+        if self.display_name is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.display_name = self.identifier  # pyrefly: ignore[attribute-assign-on-never]
+        if self.description_title is None:  # pyright:ignore[reportUnnecessaryComparison]
+            self.description_title = self.display_name  # pyrefly: ignore[attribute-assign-on-never]
 
         self.default_key = self.key
 
