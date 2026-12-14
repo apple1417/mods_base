@@ -3,7 +3,7 @@ pythonVersion = "3.15"
 typeCheckingMode = "strict"
 pythonPlatform = "Windows"
 
-# CI ADD STUB PATH HERE
+# CI ADD PYRIGHT STUB PATH HERE
 
 [tool.pyrefly]
 preset = "strict"

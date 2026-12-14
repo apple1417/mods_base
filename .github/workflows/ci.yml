@@ -8,12 +8,12 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Check spelling
-      uses: crate-ci/typos@master
+      uses: crate-ci/typos@main
 
-  pyright:
+  type-check:
     runs-on: ubuntu-latest
 
     strategy:
@@ -26,43 +26,54 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
+      with:
+        path: src/mods_base
 
     - name: Checkout pyunrealsdk
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         repository: bl-sdk/pyunrealsdk
-        path: .pyunrealsdk
+        path: pyunrealsdk
         submodules: recursive
 
     - name: Setup Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v6
       with:
         python-version: ">=3.13"
 
     - name: Generate stubs
-      working-directory: .pyunrealsdk
+      working-directory: pyunrealsdk
       run: |
         pip install -r stubgen/requirements.txt
-        python -m stubgen ${{ matrix.flavour }} ../.stubs
-
-    - name: Add stubs to pyproject
-      run: sed -i 's/# CI ADD STUB PATH HERE/stubPath = ".stubs"\nreportMissingModuleSource = false/' pyproject.toml
+        python -m stubgen ${{ matrix.flavour }} ../stubs
+        sed -i \
+          -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/..\/stubs", "..\/"]\nreportMissingModuleSource = false/' \
+          ../src/mods_base/pyproject.toml
 
     - name: Run pyright
       uses: jakebailey/pyright-action@v3
+      with:
+        working-directory: src/mods_base
+
+    - name: Run pyrefly
+      uses: pyrefly-org/pyrefly@main
+      with:
+        working-directory: src/mods_base
 
   ruff:
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Run Ruff Linting
-      uses: chartboost/ruff-action@v1
+      uses: astral-sh/ruff-action@v4.0.0
+      with:
+        args: check
 
     - name: Run Ruff Formatting
-      uses: chartboost/ruff-action@v1
+      uses: astral-sh/ruff-action@v4.0.0
       with:
         args: format --check
