@@ -156,11 +156,17 @@ match Game.get_tree():
         _GAME_PLAYERS_PROP = ENGINE.Class._find_prop("GamePlayers")
         _ACTOR_PROP = _GAME_PLAYERS_PROP.Inner.PropertyClass._find_prop("Actor")  # type: ignore (OAK2)
 
+        @overload
+        def get_pc_willow() -> UObject: ...
+
+        @overload
+        def get_pc_willow(*, possibly_loading: Literal[True] = True) -> UObject | None: ...
+
         @wraps(get_pc)
         def get_pc_willow(*, possibly_loading: bool = False) -> UObject | None:  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
             return ENGINE._get_field(_GAME_PLAYERS_PROP)[0]._get_field(_ACTOR_PROP)
 
-        get_pc = get_pc_willow  # pyright: ignore[reportAssignmentType]
+        get_pc = get_pc_willow
 
         @wraps(ObjectFlags, updated=())
         class WillowObjectFlags(ObjectFlags):  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[invalid-inheritance]
@@ -197,6 +203,12 @@ match Game.get_tree():
             "PlayerController",
         )
 
+        @overload
+        def get_pc_oak() -> UObject: ...
+
+        @overload
+        def get_pc_oak(*, possibly_loading: Literal[True] = True) -> UObject | None: ...
+
         @wraps(get_pc)
         def get_pc_oak(*, possibly_loading: bool = False) -> UObject | None:  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
             return (
@@ -205,7 +217,7 @@ match Game.get_tree():
                 ._get_field(_PLAYER_CONTROLLER_PROP)
             )
 
-        get_pc = get_pc_oak  # pyright: ignore[reportAssignmentType]
+        get_pc = get_pc_oak
 
         @wraps(ObjectFlags, updated=())
         class OakObjectFlags(ObjectFlags):  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[invalid-inheritance]
